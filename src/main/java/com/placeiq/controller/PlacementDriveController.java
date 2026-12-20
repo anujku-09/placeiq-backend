@@ -3,7 +3,9 @@ package com.placeiq.controller;
 import com.placeiq.dto.request.PlacementDriveRequest;
 import com.placeiq.dto.response.PagedResponse;
 import com.placeiq.dto.response.PlacementDriveResponse;
+import com.placeiq.dto.response.StudentResponse;
 import com.placeiq.entity.enums.DriveStatus;
+import com.placeiq.service.EligibilityService;
 import com.placeiq.service.PlacementDriveService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -21,6 +23,7 @@ import org.springframework.web.bind.annotation.*;
 public class PlacementDriveController {
 
     private final PlacementDriveService driveService;
+    private final EligibilityService eligibilityService;
 
     @PostMapping
     public ResponseEntity<PlacementDriveResponse> create(@Valid @RequestBody PlacementDriveRequest body) {
@@ -44,6 +47,14 @@ public class PlacementDriveController {
     @PutMapping("/{id}")
     public PlacementDriveResponse update(@PathVariable Long id, @Valid @RequestBody PlacementDriveRequest body) {
         return driveService.updateDrive(id, body);
+    }
+
+    @GetMapping("/{driveId}/eligible-students")
+    public PagedResponse<StudentResponse> listEligibleStudents(
+            @PathVariable Long driveId,
+            @PageableDefault(size = 20, sort = "cgpa") Pageable pageable
+    ) {
+        return eligibilityService.getEligibleStudentsForDrive(driveId, pageable);
     }
 
     @DeleteMapping("/{id}")
